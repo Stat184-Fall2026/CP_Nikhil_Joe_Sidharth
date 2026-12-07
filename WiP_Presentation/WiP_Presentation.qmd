@@ -1,10 +1,10 @@
 ---
-title: "Your Title"
-subtitle: "A Work-in-Progress Presentation"
+title: "Does Paying More for College Pay Off?"
+subtitle: "Comparing Net Price, Earnings and Debt Across School Types"
 authors:
-  - "Author 1"
-  - "Author 2"
-  - "Author 3"
+  - "Joe"
+  - "Nikhil"
+  - "Sidharth"
 format: 
   revealjs:
     embed-resources: true
@@ -12,46 +12,41 @@ format:
     transition: fade
 ---
 
-<!-- You can customize the revealjs options. I've attempted to highlight some of the keywords to help you. Check out the Reveal JS Quarto guide for more details, options, and examples: https://quarto.org/docs/presentations/revealjs/ Delete this comment when you're finished with it. -->
 
 ## Context
 
-Provide some information about your context and data here.
+- **Question:** Does a higher net price lead to better outcomes after graduation?
+- **Data:** College Scorecard, joined with the Washington Monthly 2025 Rankings and the Carnegie 2025 Student Access and Earnings Classification
+- **Scope:** Main-campus four-year schools: public, private nonprofit and for-profit
+- **Outcomes:** Median earnings four years after completion and debt-to-earnings ratio
 
-## An Insight
+## Why This Matters
 
-Give an insight your group has developed about the data and context as a result of your work.
+- 42.6 million people hold federal student loans, totaling about $1.7 trillion (Federal Student Aid, March 2026)
+- Students and families pay very different prices for college depending on the type of school
+- If a higher price doesn't lead to higher earnings graduates may be taking on debt that doesn't pay off
 
-Here is an example of a plot on the slide.
-```{r}
-#| label: fig-test
-#| fig-cap: "Example Plot"
-#| fig-alt: !expr get_alt_text(get_last_plot())
+## Where We Are
 
-library(ggplot2)
-data(diamonds)
-ggplot(
-  data = diamonds,
-  mapping = aes(x = clarity, y = price)
-) +
-  geom_boxplot() +
-  labs(
-    x = "Clarity",
-    y = "Price (USD)",
-    alt = "Side-by-side box plots of diamond price by clarity classification."
-  ) +
-  theme_bw()
+- All three data sets are downloaded and in our GitHub repo
+- Next we filter to main-campus four-year schools, combine the two net price columns and compute debt-to-earnings
+- Then we join the rankings and Carnegie data onto the Scorecard
 
-```
+## What We Expect to Find
 
-## Additional Insight
-
-You may have additional insights but don't go crazy. Remember you only have ~5 minutes.
+- Higher net price may not mean higher earnings, especially at for-profit schools
+- For-profit graduates may carry the most debt relative to their earnings
+- Schools classified as higher-access, higher-earnings may leave graduates with less debt relative to earnings
 
 ## Current Challenge
 
-Describe a current challenge you're wrestling with and would like to hear some ideas from your peers about how to tackle.
+- Few for-profit schools appear in the Washington Monthly rankings, so they may mostly drop out after joining
+- Many schools are "Not Classified" in Carnegie
+- We're not sure yet how to compare school types fairly when one group gets so small
 
 ## References
 
-This is where you can put reference information for where you got your data. You do not need to spend any of your presentation time on this slide. If you cited any other published work in your presentation, include those references here as well.
+- U.S. Department of Education. College Scorecard, Most Recent Cohorts Institution data. https://collegescorecard.ed.gov/data/
+- Washington Monthly. 2025 College Rankings. https://washingtonmonthly.com/
+- American Council on Education. 2025 Student Access and Earnings Classification. https://carnegieclassifications.acenet.edu/
+- Federal Student Aid. (2026, June 23). https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-06-23/federal-student-aid-posts-updated-reports-fsa-data-center
