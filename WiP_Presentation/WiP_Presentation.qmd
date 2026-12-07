@@ -32,6 +32,16 @@ format:
 - Next we filter to main-campus four-year schools, combine the two net price columns and compute debt-to-earnings
 - Then we join the rankings and Carnegie data onto the Scorecard
 
+## Plots We Are Considering
+
+- Net price vs. median earnings, colored by school type
+- Median debt vs. median earnings, colored by school type
+- Debt-to-earnings ratio by school type 
+- Net price by school type to see how much prices overlap
+- Debt-to-earnings ratio by Carnegie access and earnings category
+- Washington Monthly rank vs. debt-to-earnings ratio
+- How many schools of each type matched in each join
+
 ## What We Expect to Find
 
 - Higher net price may not mean higher earnings, especially at for-profit schools
