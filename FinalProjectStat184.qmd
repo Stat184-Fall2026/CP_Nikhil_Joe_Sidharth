@@ -1,0 +1,43 @@
+---
+title: "FinalProjectStat184"
+format: html
+subtitle: "Looking at debt within different university types"
+author: "Joe, Nikhil, Sidharth"
+date: "Dec 11., 2026"
+date-modified: now
+lang: en
+format:
+  pdf:
+    toc: false
+    number-sections: true
+    number-depth: 5
+    fig-align: center
+    cap-location: top
+    geometry:
+      - top=1in
+      - left=1in
+      - right=1in
+      - bottom=1in
+    colorlinks: true
+execute:
+  echo: false
+  warning: false
+---
+
+## Intro 
+
+## Table 1
+
+## Graph 1
+
+## Table 2 
+
+## Graph 2
+
+## Table 3
+
+## Graph 3
+
+
+
+
