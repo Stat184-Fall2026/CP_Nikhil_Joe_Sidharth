@@ -26,9 +26,156 @@ execute:
 
 ## Intro 
 
+```{r}
+#| label: setupPackages
+
+# Load packages ----
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+
+```
+
+```{r}
+#| label: loadColleges
+
+# Load the cleaned college data ----
+Colleges_Clean <- read_csv(file = "data/clean/collegeData.csv") # One row per college
+```
+
 ## Table 1
 
+```{r}
+#| label: wrangleColleges
+
+# Find the descriptive statistics for each measure and school type ----
+Colleges_Stats <- Colleges_Clean |>
+  select(schoolType, netPrice, medianDebt, medianEarnings4yr,
+         completionRate) |> # Keep school type and the four measures
+  mutate(completionRate = completionRate * 100) |> # Change to a percent
+  pivot_longer( # Stack the four measures into one column
+    cols = netPrice:completionRate,
+    names_to = "measure",
+    values_to = "value"
+  ) |>
+  drop_na() |> # Drop colleges missing a value
+  mutate(
+    measure = case_when(
+      measure == "netPrice" ~ "Net Price ($)",
+      measure == "medianDebt" ~ "Median Debt ($)",
+      measure == "medianEarnings4yr" ~ "Median Earnings ($)",
+      measure == "completionRate" ~ "Completion Rate (%)"
+    )
+  ) |> # Give each measure a readable name
+  group_by(measure, schoolType) |> # One group for each measure and type
+  summarize( # Calculate the stats
+    Count = n(),
+    Min = min(value),
+    Quint1 = quantile(value, probs = 0.2),
+    Quint2 = quantile(value, probs = 0.4),
+    Median = median(value),
+    Quint3 = quantile(value, probs = 0.6),
+    Quint4 = quantile(value, probs = 0.8),
+    Max = max(value),
+    Mean = mean(value),
+    SD = sd(value),
+    .groups = "drop"
+  ) |>
+  arrange(measure, schoolType) # Put rows in order
+
+# Column names for the table ----
+collegeCols <- c("Measure", "School Type", "Freq.", "0%-tile", "20%-tile",
+                 "40%-tile", "Median", "60%-tile", "80%-tile", "100%-tile",
+                 "SAM", "SASD")
+
+```
+
+```{r}
+#| label: tbl-collegeStats
+#| tbl-cap: "Summary Statistics on College Cost and Outcomes by School Type"
+#| tbl-pos: H
+#| html-table-processing: none
+
+# Make the college statistics table ----
+Colleges_Stats |>
+  kable(
+    digits = 0,
+    col.names = collegeCols,
+    format.args = list(big.mark = ","),
+    align = "llcccccccccc"
+  ) |>
+  kable_classic(font_size = 10, latex_options = "scale_down")
+
+```
+
+@tbl-collegeStats shows that the type of school changes what students pay
+much more than what they earn. Public schools are the cheapest, with a median
+net price of $14,364 compared to $23,017 at private nonprofits and $29,899 at
+for-profits. Public students also borrow the least. They have a median debt of
+$19,500. Even with these differences in cost the median earnings four years
+after entry are almost the same for all three types, between $59,308 and
+$60,707. For-profit schools stand out for the wrong reasons. They cost the
+most, leave students with the most debt at $27,000, and have the lowest median
+completion rate at 44%. The frequencies also show that for-profits are the
+smallest group so their statistics are less stable than the other two. At the
+level of school type this shows that paying more does not lead to higher earnings.
+
+
 ## Graph 1
+
+```{r}
+#| label: fig-priceEarnings
+#| fig-cap: "Median Earnings by Net Price and School Type"
+#| fig-pos: H
+#| fig-height: 3.5
+#| fig-alt: "Three scatterplots of college median earnings versus net price
+#|   by school type; private and public trend upward, for-profit is flat."
+
+# Make the price and earnings plot ----
+ggplot(
+  data = Colleges_Clean,
+  mapping = aes(
+    x = netPrice,
+    y = medianEarnings4yr,
+    color = schoolType,
+    shape = schoolType
+  )
+) + # Each point is one college
+  geom_point(alpha = 0.3) + # See through overlapping points
+  geom_smooth( # Add a trend line for each school type
+    method = "lm",
+    formula = y ~ x,
+    se = FALSE,
+    linewidth = 1.2
+  ) +
+  facet_wrap(facets = ~schoolType) + # One panel for each school type
+  scale_color_manual(
+    values = c("#1E407C", "#BC204B", "#3EA39E")
+  ) + # Colors that are simple 
+  labs(
+    x = "Average Net Price (US dollars)",
+    y = "Median Earnings (US dollars)",
+    color = "School Type",
+    shape = "School Type",
+    caption = "Source: U.S. Department of Education College Scorecard"
+  ) +
+  theme_bw() + # Plain background
+  theme(legend.position = "none") # Panel titles already show the type
+
+```
+
+@fig-priceEarnings shows that in every panel the colleges form a wide cloud
+with only slight tilt. At private nonprofit and public schools each extra
+$1,000 in net price goes with roughly $500 more in median earnings, but the
+relationship is weak. The for-profit trend line is flat so paying more at a
+for-profit school does not go with higher earnings at all. The public schools
+are bunched on the left side of their panel because they are cheaper and they
+reach the same range of earnings as the private schools. Some of the highest
+earning colleges like MIT and Caltech have low net prices because of their
+financial aid. The plot cannot tell us why the relationship exists. Graduates
+of more expensive schools may earn more because of the school itself, or
+because those schools admit students who would have earned more anyway.
+Answering that would need more than these two attributes.
 
 ## Table 2 
 
