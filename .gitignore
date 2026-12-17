@@ -50,3 +50,7 @@ rsconnect/
 
 # Mac DS Store
 .DS_Store
+
+# Quarto HTML test renders
+FinalProjectStat184.html
+FinalProjectStat184_files/
