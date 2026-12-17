@@ -192,6 +192,7 @@ ggplot(
 #| tbl-cap: "Number of Schools by Carnegie Access and Earnings Category and School Type"
 #| tbl-pos: H
 
+
 # Count schools by Carnegie category and school type ----
 carnegieCounts <- collegeData |>
   count(saecCategory, schoolType) |> # One row per category and school type
@@ -301,9 +302,103 @@ ggplot(
   theme(legend.position = "bottom")
 ```
 
-## (Sidharth's table)
+## Debt-to-Earnings by Carnegie Category
 
-## (Sidharth's plot)
+```{r}
+#| label: wrangleDebtStats
+
+# Find the descriptive statistics for each Carnegie category ----
+collegesDebtStats <- collegeData |>
+  select(saecCategory, debtToEarnings) |>
+  filter(!is.na(saecCategory), !is.na(debtToEarnings)) |>
+  mutate(debtToEarnings = debtToEarnings * 100) |>
+  group_by(saecCategory) |>
+  summarize(
+    Count = n(),
+    Min = min(debtToEarnings),
+    Quint1 = quantile(debtToEarnings, probs = 0.2),
+    Quint2 = quantile(debtToEarnings, probs = 0.4),
+    Median = median(debtToEarnings),
+    Quint3 = quantile(debtToEarnings, probs = 0.6),
+    Quint4 = quantile(debtToEarnings, probs = 0.8),
+    Max = max(debtToEarnings),
+    Mean = mean(debtToEarnings),
+    SD = sd(debtToEarnings)
+  )
+
+# Column names for the table ----
+debtCols <- c(
+  "Carnegie Category", "Freq.", "0%-tile", "20%-tile",
+  "40%-tile", "Median", "60%-tile", "80%-tile",
+  "100%-tile", "SAM", "SASD"
+)
+```
+
+```{r}
+#| label: tbl-debtStats
+#| tbl-cap: "Summary Statistics on Debt-to-Earnings Ratios (%) by Carnegie Category"
+#| tbl-pos: H
+#| html-table-processing: none
+
+
+# Make the debt statistics table ----
+collegesDebtStats |>
+  kable(
+    format = "latex",
+    booktabs = TRUE,
+    digits = 1,
+    col.names = debtCols,
+    format.args = list(big.mark = ","),
+    align = "lcccccccccc"
+  ) |>
+  kable_classic(
+    font_size = 10,
+    latex_options = c("scale_down", "HOLD_position")
+  )
+```
+
+@tbl-debtStats summarizes the debt-to-earnings ratios of 1,433 schools across six Carnegie categories. Lower Access, Lower Earnings schools have the highest median debt-to-earnings ratio at 63.0%, while Lower Access, Higher Earnings schools have the lowest at 26.1%. Schools in higher earnings categories generally have lower debt-to-earnings ratios. However, the two lower earnings categories contain considerably fewer schools, which should be considered when comparing the results.
+
+## Debt-to-Earnings by School Type
+
+```{r}
+#| label: fig-debtEarnings
+#| fig-cap: "Distribution of Debt-to-Earnings Ratios by School Type"
+#| fig-pos: H
+#| fig-height: 3.8
+#| fig-alt: "Boxplots comparing debt-to-earnings ratios across
+#|   public, private nonprofit, and for-profit colleges."
+
+# Keep schools with a debt-to-earnings ratio ----
+collegesDebtPlot <- collegeData |>
+  select(schoolType, debtToEarnings) |>
+  filter(!is.na(schoolType), !is.na(debtToEarnings)) |>
+  mutate(debtToEarnings = debtToEarnings * 100)
+
+# Make the debt-to-earnings plot ----
+ggplot(
+  data = collegesDebtPlot,
+  mapping = aes(
+    x = schoolType,
+    y = debtToEarnings,
+    color = schoolType
+  )
+) +
+  geom_boxplot() +
+  scale_color_manual(
+    values = c("#1E407C", "#BC204B", "#3EA39E")
+  ) +
+  labs(
+    x = "School Type",
+    y = "Debt-to-Earnings Ratio (%)",
+    color = "School Type",
+    caption = "Source: U.S. Department of Education College Scorecard"
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+@fig-debtEarnings compares the distribution of debt-to-earnings ratios across 1,538 schools by school type. For-profit schools have the highest median debt-to-earnings ratio at 46.7%, followed by private nonprofit schools at 38.2% and public schools at 31.9%. Public schools generally have lower debt-to-earnings ratios compared to private nonprofit and for-profit schools.
 
 
 # Discussion {#sec-discussion}
@@ -363,6 +458,7 @@ ggplot(
 #| echo: true
 #| eval: false
 ```
+
 
 
 
