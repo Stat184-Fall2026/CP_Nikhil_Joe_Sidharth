@@ -531,9 +531,72 @@ ggplot(
 
 # Discussion {#sec-discussion}
 
+We wanted to answer a question that families face every year: does paying
+more for college pay off? Across the schools in our data the answer depends
+on what you mean by "pay off." If the goal is a bigger paycheck, the answer
+is mostly no. @tbl-collegeStats showed that school type changes what
+students pay far more than what they earn. Public schools cost about half as
+much as private nonprofits yet graduates of all three school types reach
+almost the same median earnings four years after completion.
+@fig-priceEarnings told the same story at the level of single schools.
+Within private nonprofit and public schools each extra \$1,000 in net price
+goes with only about \$500 more in earnings, and at for-profit schools price
+and earnings are not related at all.
+
+Where price does line up with outcomes is in whether students finish.
+@fig-completionPrice showed that the median completion rate at private
+nonprofits climbs from about 40% at schools under \$10,000 per year to 74%
+at schools charging over \$40,000. Public schools follow the same
+upward path. For-profit schools have the lowest completion rate in every
+price band never reaching more than about 51%. If a higher price buys
+anything, it looks more like a better chance of graduating than a bigger
+salary.
+
+Debt is where the differences between schools become clearest.
+@fig-debtEarnings showed that at the median public school a graduate's
+debt equals about 31.9% of one year of earnings, compared to 38.2% at
+private nonprofits and 46.7% at for-profits. A for-profit graduate
+typically borrows the most while earning about the same as everyone else.
+Who a school has tells a similar story. @tbl-carnegieCounts showed that
+public and for-profit schools both lean toward higher access, but for-profits
+are the type most often classified as "Higher Access, Lower Earnings."
+@tbl-debtStats then showed that earnings, not access is what separates
+schools on debt. Schools in the higher earnings categories have the lowest
+debt relative to earnings even when they serve many low income students.
+Also "Lower Access, Lower Earnings" schools have the highest median ratio
+at 63.0%. Taken together the results suggest that what a school does for
+its students says more about its value than what it charges, and for-profit schools are the are the weakest deal.
+
+However these findings have limits. Our data are a single snapshot in time and
+the earnings measure only covers graduates who are working four years after
+completion. The debt figures only count students who finished so schools
+where many students borrow and drop out likely look better than they are.
+Almost 300 schools are not classified by Carnegie, and most of them are
+private nonprofits so the Carnegie results describe that group less
+completely. The two lower earnings categories are also small so their
+results are less stable. Higher priced schools tend to be
+more selective and admit students who would likely earn more and finish
+anyway so our results show which outcomes go along with price, not whether
+price causes them.
+
+Future work could address these limits in a few ways. Adding admission
+rates and test scores would let us compare schools that enroll similar
+Students. This would help separate the effect of the school from the
+effect of who attends. Looking at earnings ten or more years after entry could show more detail on a full career. 
+
 
 # Author Contributions {#sec-contributions}
 
+- **Nikhil Mangat:** Found and downloaded the three data sets, lead on the
+  wrangling and join scripts, and created @tbl-carnegieCounts and
+  @fig-completionPrice. Lead on the Introduction, Data Provenance, FAIR and
+  CARE, and Case Attributes sections, and set up the references, README, and
+  project plan. (CRediT: Data Curation, Software, Visualization, Writing)
+- **Joe Everett:** Added the raw data to the repo, reviewed the wrangling
+  scripts, created @tbl-collegeStats and @fig-priceEarnings, and lead the writing of the
+  Discussion. (CRediT: Data Curation, Validation, Visualization, Writing)
+- **Sidharth Rojinedar:** Created @tbl-debtStats and @fig-debtEarnings.
+  (CRediT: Visualization, Writing)
 
 
 # References {#sec-references}
@@ -544,6 +607,24 @@ ggplot(
 {{< pagebreak >}}
 
 # GenAI Disclosure {#sec-genAI}
+
+I Nikhil Mangat used the ASU Image Accessibility AI Tool on 12/16/26, which uses
+the GPT-4o model by OpenAI. I provided a PNG version of the plot shown in
+@fig-completionPrice (Median Completion Rate by Net Price Band and School
+Type) and provided the following additional details: This is a line chart of college data. It shows the median completion rate for public, private nonprofit, and for-profit colleges at five net price ranges, from under $10,000 to over $40,000 per year. Groups with fewer than 10 schools are not shown. I received the following verbatim results:
+
+- **Alt Text:** Line chart of median completion rates by net price band and
+  school type; private nonprofits rise to about 74%, while for-profit schools
+  reach about 51%.
+
+
+I Joe Everett used the ASU Image Accessibility AI Tool on 12/15/26, which uses
+the GPT-4o model by OpenAI. I provided a image of the plot “Median Earnings by Net Price and School Type” and provided the following additional details: Each point is one college. The three panels show for-profit, private, nonprofit, and public schools with average net price on the x-axis and median earnings four years after completion on the y-axis. The private nonprofit and public lines slope slightly upward, and the for-profit line is flat.
+ I received the following verbatim results:
+
+- **Alt Text:** Three scatterplots of college median earnings versus net price
+by school type; private and public trend upward, for-profit is flat.
+
 
 {{< pagebreak >}}
 
