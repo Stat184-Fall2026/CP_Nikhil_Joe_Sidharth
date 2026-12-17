@@ -25,6 +25,8 @@ execute:
 editor:
   markdown:
     wrap: 72
+bibliography: references.bib
+csl: apa7.csl
 ---
 
 
@@ -51,23 +53,149 @@ source("scripts/join_data.R") # Creates collegeData, one row per college
 
 # Introduction {#sec-intro}
 
+College is one of the largest purchases most families make, and what a school
+costs varies widely from one campus to the next. A family choosing between a
+low-cost public university and a high-priced private college is really asking
+whether the extra money will pay off. Yet price and payoff are rarely compared
+side by side. This report puts them next to each other.
+
+Our main source is the U.S. Department of Education's College Scorecard
+[@collegeScorecard2026], which reports what students pay and how they do after
+leaving school. We add the Washington Monthly 2025 College Rankings
+[@washingtonMonthly2025] and the Carnegie 2025 Student Access and Earnings
+Classification [@carnegieSAEC2025], joining all three on each institution's
+IPEDS ID. The final data set covers
+`r format(nrow(collegeData), big.mark = ",")` main-campus, currently operating
+institutions that mostly award bachelor's degrees. We compare public, private
+nonprofit, and for-profit schools on what students pay, what they borrow,
+whether they finish, and what they earn.
+
+We focus on three questions:
+
+1. How does average net price relate to graduates' median earnings four
+   years after completion, and to completion rates?
+2. How does graduates' median debt compare to their earnings?
+3. Do schools that Carnegie classifies as higher access and higher earnings
+   leave graduates with less debt relative to their earnings?
+
+
+Higher priced schools also tend to be more selective. Because of that 
+our results show which outcomes go along with price, not whether price
+causes them. Every table and figure in this report is built from the
+cleaned data file in our repository, so anyone can reproduce the analysis.
+
 
 # Data Provenance {#sec-provenance}
 
 ## College Scorecard
 
+- **Who:** U.S. Department of Education.
+- **Cases:** U.S. colleges and universities that take part in federal student
+  aid (6,272 in the file; we keep 1,760 main-campus bachelor's institutions).
+- **When:** Updated several times a year, we used the release with the data
+  dictionary dated October 5, 2026.
+- **Where:** United States.
+- **Why:** To help students and families compare colleges on cost,
+  graduation, debt, and earnings.
+- **How:** Combined from existing federal records: IPEDS surveys, federal
+  student loan records, and tax records for earnings. Small groups are
+  suppressed for privacy.
+- **Citation:** [@collegeScorecard2026]
+
 ## Washington Monthly College Rankings
 
+- **Who:** The editors of *Washington Monthly*.
+- **Cases:** 1,421 four-year colleges.
+- **When:** Published August 2025.
+- **Where:** United States.
+- **Why:** To rank colleges on access, affordability, outcomes, and service
+  instead of prestige.
+- **How:** Compiled from public data (IPEDS, College Scorecard, and national
+  service and research sources), then standardized into ranks.
+- **Citation:** [@washingtonMonthly2025]
+
 ## Carnegie Student Access and Earnings Classification
+
+- **Who:** American Council on Education and the Carnegie Foundation for the
+  Advancement of Teaching.
+- **Cases:** 3,927 U.S. colleges and universities (about 900 unclassified for
+  lack of data).
+- **When:** Released April 2025.
+- **Where:** United States.
+- **Why:** To show which colleges give students access and paths to
+  competitive wages.
+- **How:** Compares each school's Pell and underrepresented enrollment, and
+  its former students' earnings, to Census data for the areas it serves.
+- **Citation:** [@carnegieSAEC2025]
+
 
 
 # FAIR and CARE Principles {#sec-fairCare}
 
+## FAIR
+
+- **Findable:** All three data sets are listed on their publishers' websites.
+  The College Scorecard is also cataloged on Data.gov with metadata. None of
+  them has a persistent identifier such as a DOI, and the Washington Monthly
+  file is reached only through a link in an article, which makes it the
+  hardest to find.
+- **Accessible:** All three are free to download without an account. The
+  Scorecard also offers an API. The Washington Monthly file sits on a personal
+  SharePoint link that could stop working at any time.
+- **Interoperable:** All three use the same IPEDS institution ID, which is what
+  let us join them. The Scorecard is a CSV, while the other two are Excel
+  files. Each also has quirks that need wrangling: the Scorecard codes missing
+  values as text ("NULL" and "PS"), and the Washington Monthly sheet splits its
+  column headers across two rows.
+- **Reusable:** The Scorecard and Carnegie data are well documented, with a
+  data dictionary and technical manual. Carnegie states a clear license
+  (CC BY-NC-SA 4.0). Washington Monthly publishes its methodology but no data
+  dictionary or license, so its terms of reuse are unclear.
+
+## CARE
+
+- **Collective Benefit:** All three aim to benefit the public, by helping
+  students compare colleges and by rewarding schools that serve low-income
+  students.
+- **Authority to Control:** The data come from individual students' loan and
+  tax records, but students did not choose to have their records used. Tribal
+  colleges are included without any role for tribes in how their data are
+  presented. This is the clearest shortfall.
+- **Responsibility:** The Department of Education protects students by
+  reporting only institution-level results and suppressing small groups.
+- **Ethics:** Aggregation limits harm to individuals, but labels like
+  "Lower Earnings" or a low rank could stigmatize schools that serve
+  disadvantaged students. The earnings data also cover only students who
+  received federal aid, so other students are left out.
+
+
 
 # Case Attributes {#sec-attributes}
 
+Each case in our data is one college or university. These are the attributes
+we use in our analysis. Some come straight from the original data, and others
+we created from existing columns.
 
+From the College Scorecard:
 
+- `medianEarnings4yr`: median earnings of graduates four years after they
+  finish (original).
+- `medianDebt`: median federal loan debt of graduates (original).
+- `completionRate`: share of first-time, full-time students who finish
+  (original).
+- `schoolType`: public, private nonprofit, or for-profit. We created this by
+  recoding the numeric `CONTROL` column into readable labels.
+- `netPrice`: average yearly cost after grants. Public and private schools
+  report this in separate columns, so we combined them into one.
+- `debtToEarnings`: median debt divided by median earnings. We created this
+  to compare debt across schools with different earnings.
+- `priceBand`: net price grouped into \$10,000 ranges, created from
+  `netPrice` for @fig-completionPrice.
+
+From the Carnegie Classification:
+
+- `saecCategory`: the school's access and earnings category (original). We
+  recoded schools Carnegie could not classify as missing.
 
 # Analysis and Narrative {#sec-analysis}
 
@@ -410,7 +538,8 @@ ggplot(
 
 # References {#sec-references}
 
-
+::: {#refs}
+:::
 
 {{< pagebreak >}}
 
