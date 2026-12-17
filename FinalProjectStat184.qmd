@@ -186,9 +186,6 @@ Answering that would need more than these two attributes.
 ```{r}
 #| label: wrangleDebtStats
 
-# Lead Author: Sidharth Rojinedar
-# Reviewer: Pending
-
 # Find the descriptive statistics for each Carnegie category ----
 collegesDebtStats <- collegeData |>
   select(saecCategory, debtToEarnings) |>
@@ -222,8 +219,6 @@ debtCols <- c(
 #| tbl-pos: H
 #| html-table-processing: none
 
-# Lead Author: Sidharth Rojinedar
-# Reviewer: Pending
 
 # Make the debt statistics table ----
 collegesDebtStats |>
