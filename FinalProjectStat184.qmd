@@ -181,9 +181,67 @@ Answering that would need more than these two attributes.
 
 ## Graph 2
 
-## Table 3
+## Debt-to-Earnings by Carnegie Category
 
-## Graph 3
+```{r}
+#| label: wrangleDebtStats
+
+# Lead Author: Sidharth Rojinedar
+# Reviewer: Pending
+
+# Find the descriptive statistics for each Carnegie category ----
+collegesDebtStats <- collegeData |>
+  select(saecCategory, debtToEarnings) |>
+  filter(!is.na(saecCategory), !is.na(debtToEarnings)) |>
+  mutate(debtToEarnings = debtToEarnings * 100) |>
+  group_by(saecCategory) |>
+  summarize(
+    Count = n(),
+    Min = min(debtToEarnings),
+    Quint1 = quantile(debtToEarnings, probs = 0.2),
+    Quint2 = quantile(debtToEarnings, probs = 0.4),
+    Median = median(debtToEarnings),
+    Quint3 = quantile(debtToEarnings, probs = 0.6),
+    Quint4 = quantile(debtToEarnings, probs = 0.8),
+    Max = max(debtToEarnings),
+    Mean = mean(debtToEarnings),
+    SD = sd(debtToEarnings)
+  )
+
+# Column names for the table ----
+debtCols <- c(
+  "Carnegie Category", "Freq.", "0%-tile", "20%-tile",
+  "40%-tile", "Median", "60%-tile", "80%-tile",
+  "100%-tile", "SAM", "SASD"
+)
+```
+
+```{r}
+#| label: tbl-debtStats
+#| tbl-cap: "Summary Statistics on Debt-to-Earnings Ratios (%) by Carnegie Category"
+#| tbl-pos: H
+#| html-table-processing: none
+
+# Lead Author: Sidharth Rojinedar
+# Reviewer: Pending
+
+# Make the debt statistics table ----
+collegesDebtStats |>
+  kable(
+    format = "latex",
+    booktabs = TRUE,
+    digits = 1,
+    col.names = debtCols,
+    format.args = list(big.mark = ","),
+    align = "lcccccccccc"
+  ) |>
+  kable_classic(
+    font_size = 10,
+    latex_options = c("scale_down", "HOLD_position")
+  )
+```
+
+
 
 
 
