@@ -236,6 +236,45 @@ collegesDebtStats |>
   )
 ```
 
+## Debt-to-Earnings by School Type
+
+```{r}
+#| label: fig-debtEarnings
+#| fig-cap: "Distribution of Debt-to-Earnings Ratios by School Type"
+#| fig-pos: H
+#| fig-height: 3.8
+#| fig-alt: "Boxplots comparing debt-to-earnings ratios across
+#|   public, private nonprofit, and for-profit colleges."
+
+# Keep schools with a debt-to-earnings ratio ----
+collegesDebtPlot <- collegeData |>
+  select(schoolType, debtToEarnings) |>
+  filter(!is.na(schoolType), !is.na(debtToEarnings)) |>
+  mutate(debtToEarnings = debtToEarnings * 100)
+
+# Make the debt-to-earnings plot ----
+ggplot(
+  data = collegesDebtPlot,
+  mapping = aes(
+    x = schoolType,
+    y = debtToEarnings,
+    color = schoolType
+  )
+) +
+  geom_boxplot() +
+  scale_color_manual(
+    values = c("#1E407C", "#BC204B", "#3EA39E")
+  ) +
+  labs(
+    x = "School Type",
+    y = "Debt-to-Earnings Ratio (%)",
+    color = "School Type",
+    caption = "Source: U.S. Department of Education College Scorecard"
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
 
 
 
