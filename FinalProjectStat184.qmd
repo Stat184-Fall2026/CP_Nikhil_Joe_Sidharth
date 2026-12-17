@@ -277,6 +277,7 @@ ggplot(
   theme(legend.position = "none")
 ```
 
+@fig-debtEarnings compares the distribution of debt-to-earnings ratios across 1,538 schools by school type. For-profit schools have the highest median debt-to-earnings ratio at 46.7%, followed by private nonprofit schools at 38.2% and public schools at 31.9%. Public schools generally have lower debt-to-earnings ratios compared to private nonprofit and for-profit schools.
 
 
 
