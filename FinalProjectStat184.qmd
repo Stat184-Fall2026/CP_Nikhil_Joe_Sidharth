@@ -40,7 +40,7 @@ library(kableExtra)
 #| label: loadColleges
 
 # Load the cleaned college data ----
-Colleges_Clean <- read_csv(file = "data/clean/collegeData.csv") # One row per college
+collegeData <- read_csv(file = "data/clean/collegeData.csv") # One row per college
 ```
 
 ## Table 1
@@ -49,7 +49,7 @@ Colleges_Clean <- read_csv(file = "data/clean/collegeData.csv") # One row per co
 #| label: wrangleColleges
 
 # Find the descriptive statistics for each measure and school type ----
-Colleges_Stats <- Colleges_Clean |>
+collegesStats <- collegeData |>
   select(schoolType, netPrice, medianDebt, medianEarnings4yr,
          completionRate) |> # Keep school type and the four measures
   mutate(completionRate = completionRate * 100) |> # Change to a percent
@@ -97,7 +97,7 @@ collegeCols <- c("Measure", "School Type", "Freq.", "0%-tile", "20%-tile",
 #| html-table-processing: none
 
 # Make the college statistics table ----
-Colleges_Stats |>
+collegesStats |>
   kable(
     digits = 0,
     col.names = collegeCols,
@@ -133,7 +133,7 @@ level of school type this shows that paying more does not lead to higher earning
 
 # Make the price and earnings plot ----
 ggplot(
-  data = Colleges_Clean,
+  data = collegeData,
   mapping = aes(
     x = netPrice,
     y = medianEarnings4yr,
