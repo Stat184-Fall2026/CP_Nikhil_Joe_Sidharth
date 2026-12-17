@@ -236,6 +236,8 @@ collegesDebtStats |>
   )
 ```
 
+@tbl-debtStats summarizes the debt-to-earnings ratios of 1,433 schools across six Carnegie categories. Lower Access, Lower Earnings schools have the highest median debt-to-earnings ratio at 63.0%, while Lower Access, Higher Earnings schools have the lowest at 26.1%. Schools in higher earnings categories generally have lower debt-to-earnings ratios. However, the two lower earnings categories contain considerably fewer schools, which should be considered when comparing the results.
+
 ## Debt-to-Earnings by School Type
 
 ```{r}
