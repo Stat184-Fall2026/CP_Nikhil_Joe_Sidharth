@@ -1,6 +1,5 @@
 ---
 title: "FinalProjectStat184"
-format: html
 subtitle: "Looking at debt within different university types"
 author: "Joe, Nikhil, Sidharth"
 date: "Dec 11., 2026"
@@ -22,9 +21,16 @@ format:
 execute:
   echo: false
   warning: false
+  message: false
+editor:
+  markdown:
+    wrap: 72
 ---
 
-## Intro 
+
+
+
+
 
 ```{r}
 #| label: setupPackages
@@ -40,10 +46,32 @@ library(kableExtra)
 #| label: loadColleges
 
 # Load the cleaned college data ----
-collegeData <- read_csv(file = "data/clean/collegeData.csv") # One row per college
+source("scripts/join_data.R") # Creates collegeData, one row per college
 ```
 
-## Table 1
+# Introduction {#sec-intro}
+
+
+# Data Provenance {#sec-provenance}
+
+## College Scorecard
+
+## Washington Monthly College Rankings
+
+## Carnegie Student Access and Earnings Classification
+
+
+# FAIR and CARE Principles {#sec-fairCare}
+
+
+# Case Attributes {#sec-attributes}
+
+
+
+
+# Analysis and Narrative {#sec-analysis}
+
+## Cost and Outcomes by School Type
 
 ```{r}
 #| label: wrangleColleges
@@ -99,29 +127,20 @@ collegeCols <- c("Measure", "School Type", "Freq.", "0%-tile", "20%-tile",
 # Make the college statistics table ----
 collegesStats |>
   kable(
+    format = "latex",
+    booktabs = TRUE,
     digits = 0,
     col.names = collegeCols,
     format.args = list(big.mark = ","),
     align = "llcccccccccc"
   ) |>
-  kable_classic(font_size = 10, latex_options = "scale_down")
+  kable_classic(font_size = 10, latex_options = c("scale_down", "HOLD_position"))
 
 ```
 
-@tbl-collegeStats shows that the type of school changes what students pay
-much more than what they earn. Public schools are the cheapest, with a median
-net price of $14,364 compared to $23,017 at private nonprofits and $29,899 at
-for-profits. Public students also borrow the least. They have a median debt of
-$19,500. Even with these differences in cost the median earnings four years
-after entry are almost the same for all three types, between $59,308 and
-$60,707. For-profit schools stand out for the wrong reasons. They cost the
-most, leave students with the most debt at $27,000, and have the lowest median
-completion rate at 44%. The frequencies also show that for-profits are the
-smallest group so their statistics are less stable than the other two. At the
-level of school type this shows that paying more does not lead to higher earnings.
+@tbl-collegeStats shows that the type of school changes what students pay much more than what they earn. Public schools are the cheapest, with a median net price of \$14,364 compared to \$23,017 at private nonprofits and \$29,899 at for-profits. Public students also borrow the least. They have a median debt of \$19,500. Even with these differences in cost the median earnings four years after entry are almost the same for all three types, between \$59,308 and \$60,707. For-profit schools stand out for the wrong reasons. They cost the most, leave students with the most debt at \$27,000, and have the lowest median completion rate at 44%. The frequencies also show that for-profits are the smallest group so their statistics are less stable than the other two. At the level of school type this shows that paying more does not lead to higher earnings.
 
-
-## Graph 1
+## Net Price and Earnings
 
 ```{r}
 #| label: fig-priceEarnings
@@ -164,26 +183,187 @@ ggplot(
 
 ```
 
-@fig-priceEarnings shows that in every panel the colleges form a wide cloud
-with only slight tilt. At private nonprofit and public schools each extra
-$1,000 in net price goes with roughly $500 more in median earnings, but the
-relationship is weak. The for-profit trend line is flat so paying more at a
-for-profit school does not go with higher earnings at all. The public schools
-are bunched on the left side of their panel because they are cheaper and they
-reach the same range of earnings as the private schools. Some of the highest
-earning colleges like MIT and Caltech have low net prices because of their
-financial aid. The plot cannot tell us why the relationship exists. Graduates
-of more expensive schools may earn more because of the school itself, or
-because those schools admit students who would have earned more anyway.
-Answering that would need more than these two attributes.
+@fig-priceEarnings shows that in every panel the colleges form a wide cloud with only slight tilt. At private nonprofit and public schools each extra \$1,000 in net price goes with roughly \$500 more in median earnings, but the relationship is weak. The for-profit trend line is flat so paying more at a for-profit school does not go with higher earnings at all. The public schools are bunched on the left side of their panel because they are cheaper and they reach the same range of earnings as the private schools. Some of the highest earning colleges like MIT and Caltech have low net prices because of their financial aid. The plot cannot tell us why the relationship exists. Graduates of more expensive schools may earn more because of the school itself, or because those schools admit students who would have earned more anyway. Answering that would need more than these two attributes.
 
-## Table 2 
+## Carnegie Categories by School Type
 
-## Graph 2
+```{r}
+#| label: tbl-carnegieCounts
+#| tbl-cap: "Number of Schools by Carnegie Access and Earnings Category and School Type"
+#| tbl-pos: H
 
-## Table 3
+# Count schools by Carnegie category and school type ----
+carnegieCounts <- collegeData |>
+  count(saecCategory, schoolType) |> # One row per category and school type
+  pivot_wider( # One column per school type
+    names_from = schoolType,
+    values_from = n,
+    values_fill = 0 # A combination with no schools is a count of 0
+  ) |>
+  mutate(
+    saecCategory = as.character(saecCategory),
+    saecCategory = ifelse( # Unclassified schools are NA after wrangling
+      test = is.na(saecCategory),
+      yes = "Not classified",
+      no = saecCategory
+    )
+  ) |>
+  select(saecCategory, Public, `Private nonprofit`, `For-profit`)
 
-## Graph 3
+## Add a total row, then a total column
+carnegieTotals <- collegeData |>
+  count(schoolType) |>
+  pivot_wider(names_from = schoolType, values_from = n) |>
+  mutate(saecCategory = "Total")
+
+carnegieCounts <- carnegieCounts |>
+  bind_rows(carnegieTotals) |>
+  mutate(Total = Public + `Private nonprofit` + `For-profit`)
+
+# Make the table ----
+carnegieCounts |>
+  kable(
+    format = "latex",
+    booktabs = TRUE,
+    col.names = c("Carnegie Category", "Public", "Private Nonprofit",
+                  "For-Profit", "Total"),
+    format.args = list(big.mark = ","),
+    align = "lcccc"
+  ) |>
+  kable_classic(font_size = 10, latex_options = "HOLD_position") |>
+  row_spec(row = 8, bold = TRUE) # Bold the total row
+```
+
+@tbl-carnegieCounts shows how our schools fall into the respective Carnegie Student Access and Earnings categories. Access is comparing a school's share of Pell and underrepresented students to the region it serves, and then earnings compares its graduates' pay to local workers. We can see that, public schools tend to lean toward higher access, with 69% of classified public schools in a higher-access category compared to 53% of private nonprofits. For-profit schools are basically the most concentrated in higher access at 83%, but they are also the type most often placed in "Higher Access, Lower Earnings," with 13 of 47 classified for-profits compared to only 9 of 503 public schools. Higher earnings are about equally common across types, at roughly a third of classified schools in each. The table also shows the limitations of the data. Two categories are very small, with 21 schools in "Lower Access, Lower Earnings" and 61 in "Higher Access, Lower Earnings," so comparisons involving them are less stable. In addition, 299 schools are not classified, and most of them (238) are private nonprofits, so the Carnegie results describe private nonprofits less completely than public schools.
+
+
+## Net Price and Completion
+
+```{r}
+#| label: fig-completionPrice
+#| fig-cap: "Median Completion Rate by Net Price Band and School Type"
+#| fig-pos: H
+#| fig-height: 3.8
+#| fig-alt: "Line chart of median completion rates by net price band and school type; private nonprofits rise to about 74%, while for-profit schools reach about 51%."
+
+# Median completion rate by net price band and school type ----
+completionByPrice <- collegeData |>
+  filter(!is.na(netPrice), !is.na(completionRate)) |> # Keep schools with both
+  mutate(
+    priceBand = case_when( # Group schools into $10,000 net price bands
+      netPrice < 10000 ~ "Under $10k",
+      netPrice < 20000 ~ "$10k-$20k",
+      netPrice < 30000 ~ "$20k-$30k",
+      netPrice < 40000 ~ "$30k-$40k",
+      netPrice >= 40000 ~ "$40k+"
+    ),
+    priceBand = factor( # Keep the bands in price order
+      priceBand,
+      levels = c("Under $10k", "$10k-$20k", "$20k-$30k", "$30k-$40k", "$40k+")
+    )
+  ) |>
+  group_by(schoolType, priceBand) |>
+  summarize(
+    schools = n(),
+    medianCompletion = median(completionRate) * 100, # As a percent
+    .groups = "drop"
+  ) |>
+  filter(schools >= 10) # Drop groups too small to trust
+
+# Make the plot ----
+ggplot(
+  data = completionByPrice,
+  mapping = aes(
+    x = priceBand,
+    y = medianCompletion,
+    color = schoolType,
+    shape = schoolType,
+    group = schoolType # Connect the bands within each school type
+  )
+) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  scale_color_manual(
+    values = c("#1E407C", "#BC204B", "#3EA39E")
+  ) + # Same colors as the other plots
+  labs(
+    x = "Average Net Price per Year",
+    y = "Median Completion Rate (%)",
+    color = "School Type",
+    shape = "School Type",
+    caption = paste(
+      "Source: U.S. Department of Education College Scorecard.",
+      "Groups with fewer than 10 schools are not shown.",
+      sep = "\n" # Put each sentence on its own line
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## (Sidharth's table)
+
+## (Sidharth's plot)
+
+
+# Discussion {#sec-discussion}
+
+
+# Author Contributions {#sec-contributions}
+
+
+
+# References {#sec-references}
+
+
+
+{{< pagebreak >}}
+
+# GenAI Disclosure {#sec-genAI}
+
+{{< pagebreak >}}
+
+# Code Appendix {#sec-codeAppendix}
+
+## Wrangling Scripts
+
+```{r}
+#| label: codeScorecard
+#| file: scripts/wrangle_scorecard.R
+#| echo: true
+#| eval: false
+```
+
+```{r}
+#| label: codeRankings
+#| file: scripts/wrangle_rankings.R
+#| echo: true
+#| eval: false
+```
+
+```{r}
+#| label: codeCarnegie
+#| file: scripts/wrangle_carnegie.R
+#| echo: true
+#| eval: false
+```
+
+```{r}
+#| label: codeJoin
+#| file: scripts/join_data.R
+#| echo: true
+#| eval: false
+```
+
+## Report Code
+
+```{r}
+#| label: codeAppendix
+#| ref-label: !expr knitr::all_labels()
+#| echo: true
+#| eval: false
+```
+
 
 
 
